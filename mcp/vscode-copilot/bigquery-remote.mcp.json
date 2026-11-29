@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "bigquery-remote": {
+      "type": "http",
+      "url": "https://bigquery.googleapis.com/mcp"
+    }
+  }
+}

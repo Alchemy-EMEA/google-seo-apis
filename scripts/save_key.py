@@ -43,11 +43,14 @@ def gitignored(root: Path) -> bool:
 
 def save(name: str, value: str, env_path: Path) -> None:
     text = env_path.read_text(encoding="utf-8") if env_path.exists() else ""
-    env_path.write_text(upsert(text, name, value), encoding="utf-8")
+    # Create the file as owner-only from the start, so it is never briefly readable by others.
+    fd = os.open(env_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     try:
-        os.chmod(env_path, 0o600)
+        os.chmod(env_path, 0o600)  # also tighten an existing .env
     except OSError:
         pass
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(upsert(text, name, value))
 
 
 def main(argv: list[str] | None = None, prompt=getpass.getpass) -> int:

@@ -23,5 +23,7 @@ gemini extensions install --auto-update https://github.com/ChromeDevTools/chrome
    `~/.gemini/extensions/bigquery-remote/gemini-extension.json` and replace `YOUR_PROJECT_ID`.
 3. Start `gemini` and run `/mcp`.
 
-Google's page notes that for unpaid-tier and Google One users, Gemini CLI is being replaced by Antigravity CLI from
-18 June 2026.
+**Check your plan first.** Google's page says Gemini CLI was due to be replaced by Antigravity CLI for unpaid-tier
+and Google One users on 18 June 2026. That date has passed, so if you're on one of those plans, check
+[Google's transition notice](https://docs.cloud.google.com/mcp/configure-mcp-ai-application#client-specific-guidance)
+before using this config.

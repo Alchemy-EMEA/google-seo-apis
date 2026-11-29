@@ -13,8 +13,11 @@ those files, which cite Google's pages.
   get-key-string`, no `gcloud auth print-access-token`, no `gcloud services api-keys create`, which prints the new
   key). If a secret appears in your context by accident, tell the user to rotate it.
 - **The user clicks.** Anything that creates or switches on something in their Google account (a project, an API, a
-  key, an OAuth client) is their click in the Google Cloud console, or a `gcloud` command you run only after they say
-  yes to that exact command. Give them the exact console URL for each step.
+  key, an OAuth client) is their click in the Google Cloud console. Give them the exact console URL for each step.
+  The one exception is the optional gcloud path (step 3), and only if they choose it: then you may run
+  `gcloud projects create`, `gcloud services enable` and `gcloud auth application-default login`, each only after
+  they say yes to that exact command. None of these prints a secret. Keys and OAuth clients are always the user's
+  own click or their own terminal.
 - **Keys go in through a hidden prompt.** The user runs `python3 scripts/save_key.py NAME` in their own terminal
   window, not through you, and pastes the key there. It writes `.env` (git-ignored, mode 600).
 - **Never commit** `.env`, key files, OAuth client JSON or credentials. Don't move `.env` out of `.gitignore`.

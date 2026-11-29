@@ -36,6 +36,7 @@ def test_found_every_agent_config():
         "gemini-cli/settings.json",
         "gemini-cli/bigquery-remote/gemini-extension.json",
         "vscode-copilot/mcp.json",
+        "vscode-copilot/bigquery-remote.mcp.json",
         "windsurf/mcp_config.json",
     } <= names
     assert (MCP / "codex" / "config.toml").is_file()
@@ -61,9 +62,15 @@ def test_json_parses_and_uses_official_servers(path):
             assert cfg["env"]["BIGQUERY_READONLY"] == "true"
 
 
-def test_vscode_entries_have_type():
-    data = json.loads((MCP / "vscode-copilot" / "mcp.json").read_text())
+@pytest.mark.parametrize("name", ["mcp.json", "bigquery-remote.mcp.json"])
+def test_vscode_entries_have_type(name):
+    data = json.loads((MCP / "vscode-copilot" / name).read_text())
     assert all(cfg.get("type") in ("stdio", "http") for cfg in data["servers"].values())
+
+
+def test_vscode_main_file_needs_no_oauth():
+    data = json.loads((MCP / "vscode-copilot" / "mcp.json").read_text())
+    assert all(cfg["type"] == "stdio" for cfg in data["servers"].values())
 
 
 @pytest.mark.skipif(sys.version_info < (3, 11), reason="tomllib is Python 3.11+")
