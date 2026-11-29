@@ -1,0 +1,17 @@
+{
+  "name": "bigquery-remote",
+  "version": "1.0.0",
+  "mcpServers": {
+    "bigquery": {
+      "httpUrl": "https://bigquery.googleapis.com/mcp",
+      "authProviderType": "google_credentials",
+      "oauth": {
+        "scopes": ["https://www.googleapis.com/auth/bigquery"]
+      },
+      "timeout": 30000,
+      "headers": {
+        "x-goog-user-project": "YOUR_PROJECT_ID"
+      }
+    }
+  }
+}

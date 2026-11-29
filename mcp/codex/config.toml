@@ -1,0 +1,66 @@
+# MCP servers for Codex. Paste the blocks you want into ~/.codex/config.toml (all projects) or .codex/config.toml in a
+# trusted project. Codex config format: https://developers.openai.com/codex/mcp (checked 29 Nov 2026).
+# Replace PATH_TO_CREDENTIALS_JSON, YOUR_PROJECT_ID and ABSOLUTE_PATH_TO_THIS_REPO. These are paths and IDs, not
+# secrets, but keep the file out of any public repo.
+# startup_timeout_sec is raised from Codex's default of 10 seconds because npx and pipx download the server the first
+# time it starts.
+
+# Chrome DevTools MCP. Command from github.com/ChromeDevTools/chrome-devtools-mcp ("Getting started", and
+# docs/client-configurations.md, Codex: `codex mcp add chrome-devtools -- npx chrome-devtools-mcp@latest`).
+# Needs Node.js LTS and Chrome. No Google Cloud project, key or sign-in.
+# On by default: usage statistics to Google (add "--no-usage-statistics" to args to opt out) and CrUX lookups of
+# traced URLs (add "--no-performance-crux" to switch off).
+[mcp_servers.chrome-devtools]
+command = "npx"
+args = ["-y", "chrome-devtools-mcp@latest"]
+startup_timeout_sec = 120
+
+# Google Analytics MCP. Command and env from github.com/googleanalytics/google-analytics-mcp (README, "Configure
+# Gemini" / "Configure Claude Code"). Needs pipx, the Analytics Admin and Data APIs enabled, and Application Default
+# Credentials with the analytics.readonly scope. Read-only unless you add "--allow-write" (we don't).
+[mcp_servers.analytics-mcp]
+command = "pipx"
+args = ["run", "analytics-mcp"]
+startup_timeout_sec = 120
+
+[mcp_servers.analytics-mcp.env]
+GOOGLE_APPLICATION_CREDENTIALS = "PATH_TO_CREDENTIALS_JSON"
+GOOGLE_CLOUD_PROJECT = "YOUR_PROJECT_ID"
+
+# Google Ads MCP. Command and env from github.com/googleads/google-ads-mcp (README, "Spawning Locally via stdio + ADC
+# (Mode A)"). Needs Python 3.11+, pipx, the Google Ads API enabled, and Application Default Credentials with the
+# adwords scope. GOOGLE_ADS_MCP_TOOLS_CONFIG points at our read-only tool list, which turns off every tool that
+# changes an account.
+[mcp_servers.google-ads-mcp]
+command = "pipx"
+args = ["run", "--spec", "git+https://github.com/googleads/google-ads-mcp.git", "google-ads-mcp"]
+startup_timeout_sec = 120
+
+[mcp_servers.google-ads-mcp.env]
+GOOGLE_APPLICATION_CREDENTIALS = "PATH_TO_CREDENTIALS_JSON"
+GOOGLE_CLOUD_PROJECT = "YOUR_PROJECT_ID"
+GOOGLE_ADS_MCP_TOOLS_CONFIG = "ABSOLUTE_PATH_TO_THIS_REPO/mcp/google-ads/tools_config.readonly.yaml"
+
+# BigQuery through MCP Toolbox for Databases (local). Command from github.com/googleapis/mcp-toolbox
+# (docs/BIGQUERY_README.md); env vars from docs/en/integrations/bigquery/prebuilt-configs/bigquery.md. Needs Node.js,
+# the BigQuery API and Application Default Credentials. BIGQUERY_READONLY blocks writes; BIGQUERY_MAXIMUM_BYTES_BILLED
+# makes any query that would scan more than 10 GiB fail before it runs (and cost nothing).
+[mcp_servers.bigquery]
+command = "npx"
+args = ["-y", "@toolbox-sdk/server", "--prebuilt", "bigquery", "--stdio"]
+startup_timeout_sec = 120
+
+[mcp_servers.bigquery.env]
+BIGQUERY_PROJECT = "YOUR_PROJECT_ID"
+BIGQUERY_READONLY = "true"
+BIGQUERY_MAXIMUM_BYTES_BILLED = "10737418240"
+
+# BigQuery remote MCP server, run by Google: https://bigquery.googleapis.com/mcp (Streamable HTTP, OAuth 2.0).
+# Endpoint from docs.cloud.google.com/bigquery/docs/use-bigquery-mcp. Google's client guide
+# (docs.cloud.google.com/mcp/configure-mcp-ai-application) has no Codex section, so this follows Codex's own
+# pre-registered OAuth client steps: create a Google OAuth client, then run
+#   codex mcp add bigquery-remote --url https://bigquery.googleapis.com/mcp --oauth-client-id YOUR_CLIENT_ID
+# and register the exact callback URL it prints. Not tested by us; the Toolbox server above is the simpler route.
+# [mcp_servers.bigquery-remote]
+# url = "https://bigquery.googleapis.com/mcp"
+# scopes = ["https://www.googleapis.com/auth/bigquery"]

@@ -1,0 +1,11 @@
+# Read-only tools for the official Google Ads MCP server (github.com/googleads/google-ads-mcp).
+# Format and namespaces from that repo's README ("Configuring and Namespacing Tools") and its bundled
+# ads_mcp/tools_config.yaml, checked 29 Nov 2026. Point GOOGLE_ADS_MCP_TOOLS_CONFIG at this file's absolute path.
+# Turning off the labels and assets namespaces removes every tool that can change an account
+# (assets_create_asset, assets_upload_video_asset, labels_manage_labels, labels_manage_label_associations).
+namespaces:
+  customers: true
+  search: true
+  metadata: true
+  labels: false
+  assets: false
